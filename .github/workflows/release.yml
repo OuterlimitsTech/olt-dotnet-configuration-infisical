@@ -42,7 +42,7 @@ jobs:
         run: dotnet pack ${{ format('{0}/{1}', env.SOURCE_DIRECTORY, env.SOLUTION_FILE) }} --no-restore --no-build --configuration Release -p:PackageVersion=${{ steps.get_version.outputs.tag }} --output ${{ env.PACKAGE_OUTPUT_DIRECTORY }}
 
       - name: Upload packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: nuget-packages
           path: ${{ env.PACKAGE_OUTPUT_DIRECTORY }}/*.nupkg
