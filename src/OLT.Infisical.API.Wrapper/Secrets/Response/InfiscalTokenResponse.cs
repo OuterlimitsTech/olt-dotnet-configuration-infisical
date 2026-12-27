@@ -1,4 +1,4 @@
-﻿namespace OLT.Infisical.API.Wrapper.Secrets.Response;
+namespace OLT.Infisical.API.Wrapper.Secrets.Response;
 
 public sealed class InfiscalTokenResponse
 {
@@ -21,8 +21,7 @@ public sealed class InfiscalTokenResponse
     {
         try
         {
-            //return DateTimeOffset.FromUnixTimeSeconds(ExpiresIn).AddSeconds(-30);
-            return DateTimeOffset.Now.AddSeconds(ExpiresIn);
+            return CreationTime.AddSeconds(ExpiresIn);
         }
         catch 
         { 
