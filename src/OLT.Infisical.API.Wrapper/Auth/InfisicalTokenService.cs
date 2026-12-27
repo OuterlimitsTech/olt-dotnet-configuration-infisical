@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using OLT.Infisical.API.Wrapper.Secrets.Response;
@@ -12,13 +12,10 @@ public sealed class InfisicalTokenService : IInfisicalTokenService
     private readonly ILogger<InfisicalTokenService> _logger;
     private readonly IMemoryCache _memoryCache;
 
-    private readonly string _cacheKey;
-
-    //private InfiscalTokenResponse? _cachedToken;
+    internal const string CacheKey = $"OLT:Infisical:API:Wrapper:Auth:{nameof(InfisicalTokenService)}:token";
 
     public InfisicalTokenService(ILogger<InfisicalTokenService> logger, IMemoryCache memoryCache, IInfisicalApiUniversalAuth authApi, IOptions<InfisicalApiOptions> options)
     {
-        _cacheKey = $"OLT:Infisical:API:Wrapper:Auth:{nameof(InfisicalTokenService)}:token";
         _authApi = authApi;
         _options = options.Value;
         _logger = logger;
@@ -28,7 +25,7 @@ public sealed class InfisicalTokenService : IInfisicalTokenService
     public async Task<string?> GetTokenAsync()
     {
         
-        var cachedToken = _memoryCache.Get<InfiscalTokenResponse>(_cacheKey);
+        var cachedToken = _memoryCache.Get<InfiscalTokenResponse>(CacheKey);
         
         if (cachedToken == null || cachedToken.Expired)
         {
@@ -43,11 +40,13 @@ public sealed class InfisicalTokenService : IInfisicalTokenService
             try
             {
                 cachedToken = await _authApi.GetToken(formData);
-                _memoryCache.Set(_cacheKey, cachedToken);
+                _memoryCache.Set(CacheKey, cachedToken, cachedToken.GetExpiryTimestamp());
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
+                _memoryCache.Remove(CacheKey);
                 _logger.LogError(ex, "OLT.Infisical.API.Wrapper.Auth.{InfisicalTokenService} - error retrieving new token", nameof(InfisicalTokenService));
+                throw;
             }
 
         }

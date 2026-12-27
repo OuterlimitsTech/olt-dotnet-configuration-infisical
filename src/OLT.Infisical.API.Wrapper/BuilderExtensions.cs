@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using OLT.Infisical.API.Wrapper.Auth;
 using Polly;
@@ -27,40 +27,24 @@ public static class BuilderExtensions
             })
         };
 
+        IHttpClientBuilder AddClient<T>() where T : class =>
+            services.AddRefitClient<T>(settings)
+                .ConfigureHttpClient((provider, client) =>
+                {
+                    var opts = provider.GetRequiredService<IOptions<InfisicalApiOptions>>().Value;
+                    client.DefaultRequestHeaders.Add("Accept", "application/json");
+                    client.BaseAddress = new Uri(opts.SiteUrl);
+                })
+                // Each retry must run cache invalidation and bearer token lookup again.
+                .AddPolicyHandler(Policy.HandleResult<HttpResponseMessage>(r => !r.IsSuccessStatusCode).RetryAsync(3))
+                .AddHttpMessageHandler<TokenInvalidationHandler>();
 
-        services
-            .AddRefitClient<IInfisicalApiUniversalAuth>(settings)
-            .ConfigureHttpClient((services, client) =>
-            {
-                var opts = services.GetRequiredService<IOptions<InfisicalApiOptions>>().Value;
-                client.DefaultRequestHeaders.Add("Accept", "application/json");
-                client.BaseAddress = new Uri(opts.SiteUrl);
-            })
-            .AddPolicyHandler(Policy.HandleResult<HttpResponseMessage>(r => !r.IsSuccessStatusCode).RetryAsync(3));
-
-        services
-            .AddRefitClient<IInfisicalApiSecrets>(settings)
-            .ConfigureHttpClient((services, client) =>
-            {
-                var opts = services.GetRequiredService<IOptions<InfisicalApiOptions>>().Value;
-                client.DefaultRequestHeaders.Add("Accept", "application/json");
-                client.BaseAddress = new Uri(opts.SiteUrl);
-            })
-            .AddHttpMessageHandler(services => new InfisicalBearerTokenHandler(services.GetRequiredService<IInfisicalTokenService>()))
-            .AddPolicyHandler(Policy.HandleResult<HttpResponseMessage>(r => !r.IsSuccessStatusCode).RetryAsync(3));
-
-        services
-            .AddRefitClient<IInfisicalApiFolders>(settings)
-            .ConfigureHttpClient((services, client) =>
-            {
-                var opts = services.GetRequiredService<IOptions<InfisicalApiOptions>>().Value;
-                client.DefaultRequestHeaders.Add("Accept", "application/json");
-                client.BaseAddress = new Uri(opts.SiteUrl);
-            })
-            .AddHttpMessageHandler(services => new InfisicalBearerTokenHandler(services.GetRequiredService<IInfisicalTokenService>()))
-            .AddPolicyHandler(Policy.HandleResult<HttpResponseMessage>(r => !r.IsSuccessStatusCode).RetryAsync(3));
+        services.AddTransient<TokenInvalidationHandler>();
+        services.AddTransient<InfisicalBearerTokenHandler>();
+        AddClient<IInfisicalApiUniversalAuth>();
+        AddClient<IInfisicalApiSecrets>().AddHttpMessageHandler<InfisicalBearerTokenHandler>();
+        AddClient<IInfisicalApiFolders>().AddHttpMessageHandler<InfisicalBearerTokenHandler>();
 
         return services;
     }
 }
-

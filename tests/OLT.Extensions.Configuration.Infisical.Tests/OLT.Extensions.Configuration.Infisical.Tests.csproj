@@ -26,6 +26,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\OLT.Extensions.Configuration.Infisical\OLT.Extensions.Configuration.Infisical.csproj" />
+    <ProjectReference Include="..\..\src\OLT.Infisical.API.Wrapper\OLT.Infisical.API.Wrapper.csproj" />
   </ItemGroup>
 
   <ItemGroup>
