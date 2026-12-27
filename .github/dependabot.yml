@@ -4,6 +4,8 @@ updates:
     directory: "/" # Location of package manifests
     schedule:
       interval: "weekly"
+    assignees:
+      - "chrisstraw"
     labels:
       - "dependencies"
       - "github-actions"
@@ -12,6 +14,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    assignees:
+      - "chrisstraw"
     ignore:
       - dependency-name: "*"
         update-types:
