@@ -15,7 +15,7 @@ dotnet add package OLT.Infisical.API.Wrapper
 ### Overview
 
 - Fully async API using `Task`
-- Designed for .NET 8 and .NET 9
+- Designed for .NET 10 and .NET 11
 - Uses [Refit](https://github.com/reactiveui/refit) for declarative REST API calls
 
  
